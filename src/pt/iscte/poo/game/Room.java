@@ -26,42 +26,34 @@ public class Room {
     private EnumSet<BoxProperty> properties =
         EnumSet.noneOf(BoxProperty.class);
 
-    /** Creates an empty room. */
     public Room() {
         objects = new ArrayList<>();
     }
 
-    /** Defines the source file name. */
     private void setName(String name) {
         roomName = name;
     }
 
-    /** Returns the source file name. */
     public String getName() {
         return roomName;
     }
 
-    /** Adds an element to the room. */
     public void addObject(GameObject obj) {
         objects.add(obj);
     }
 
-    /** Returns a snapshot of the game objects. */
     public List<GameObject> getObjects() {
         return List.copyOf(objects);
     }
 
-    /** Returns the player. */
     public Baba getPlayer() {
         return player;
     }
 
-    /** Returns successful player movements in this attempt. */
     public int getMoves() {
         return moves;
     }
 
-    /** Checks whether a position belongs to the map. */
     public boolean isInside(Point2D position) {
         int x = position.getX();
         int y = position.getY();
@@ -69,7 +61,7 @@ public class Room {
         return x >= 0 && x < cols && y >= 0 && y < rows;
     }
 
-    /** Returns every element at a position, including the floor. */
+
     public List<GameObject> getObjectsAt(Point2D position) {
         List<GameObject> result = new ArrayList<>();
 
@@ -82,7 +74,7 @@ public class Room {
         return result;
     }
 
-    /** Checks whether a wall occupies a position. */
+
     public boolean isWall(Point2D position) {
         for (GameObject object : getObjectsAt(position)) {
             if (object instanceof Wall) {
@@ -93,33 +85,22 @@ public class Room {
         return false;
     }
 
-    /** Reads the map and the implemented object entries. */
+//função principal para ler a sala
     public static Room readRoom(File f) {
         Room r = new Room();
         r.setName(f.getName());
 
         try (Scanner scanner = new Scanner(f)) {
-            if (!scanner.hasNextLine()) {
-                throw new IllegalArgumentException("Empty room file.");
-            }
+
 
             String dimensions = scanner.nextLine();
             String[] values = dimensions.split(",", -1);
 
-            if (values.length != 2) {
-                throw new IllegalArgumentException(
-                    "Expected dimensions: cols,rows"
-                );
-            }
+
 
             r.cols = Integer.parseInt(values[0].trim());
             r.rows = Integer.parseInt(values[1].trim());
 
-            if (r.cols <= 0 || r.rows <= 0) {
-                throw new IllegalArgumentException(
-                    "Room dimensions must be positive."
-                );
-            }
 
             for (int y = 0; y < r.rows; y++) {
                 if (!scanner.hasNextLine()) {
@@ -136,7 +117,8 @@ public class Room {
                     );
                 }
 
-                //desenha grass, wall, etcc
+                //desenha grass, wall
+
                 for (int x = 0; x < r.cols; x++) {
                     char element = linha.charAt(x);
                     Point2D position = new Point2D(x, y);
@@ -251,7 +233,7 @@ public class Room {
                             break;
 
                         case "bomb":
-                            // Implemented in the next development stage.
+                            // A implementar no próximo checkpoint
                             break;
 
                         default:
@@ -283,7 +265,7 @@ public class Room {
         return properties.contains(property);
     }
 
-    /** Rebuilds the properties from the current word positions. */
+    //reconstroi as propriedades do objeto com base nas regras da palavra
     public void evaluateRules() {
         properties.clear();
 
@@ -297,7 +279,7 @@ public class Room {
         }
     }
 
-    /** Reads a possible BOX IS property sentence in one direction. */
+    //função para validar as frases
     private void evaluateSentence(Point2D start, Direction direction) {
         Point2D middle = start.plus(direction.asVector());
         Point2D end = middle.plus(direction.asVector());
@@ -319,7 +301,7 @@ public class Room {
         }
     }
 
-    /** Checks for a specific word at a position. */
+    // verifica se há palavras na posição
     private boolean hasWordAt(Point2D position, WordType type) {
         for (GameObject object : getObjectsAt(position)) {
             if (object instanceof WordTile word
@@ -331,14 +313,14 @@ public class Room {
         return false;
     }
 
-    /** Checks the property combinations that require a restart. */
+    //verificação de conflito das regras
     public boolean hasRuleConflict() {
-        return hasProperty(BoxProperty.MOVE)
+        return hasProperty(BoxProperty.MOVE)//se MOVE + STOP ou MOVE + WIN ficarem ativas devolve true, else false
             && (hasProperty(BoxProperty.STOP)
                 || hasProperty(BoxProperty.WIN));
     }
 
-    /** Tries a player movement and a possible chain of pushes. */
+    //função dos movimentos do player
     public boolean tryMove(Direction direction) {
         Point2D destination =
             player.getPosition().plus(direction.asVector());
@@ -346,7 +328,7 @@ public class Room {
         Set<Pushable> plan = new LinkedHashSet<>();
 
         if (!planEntry(destination, direction, true, false, plan)) {
-            return false;
+            return false;//se 
         }
 
         for (Pushable object : plan) {
@@ -362,7 +344,7 @@ public class Room {
         return true;
     }
 
-    /** Validates the whole chain before any position is changed. */
+    //verifica se a jogada inteira pode acontecer
     private boolean planEntry(
             Point2D destination,
             Direction direction,
@@ -379,11 +361,10 @@ public class Room {
                     && pushable.canBePushed(this, direct)) {
 
                 if (previousWasWord && object instanceof WordTile) {
-                    return false;
+                    return false; //bloqueia palavras juntas de mover
                 }
 
-                Point2D next =
-                    destination.plus(direction.asVector());
+                Point2D next = destination.plus(direction.asVector());
 
                 boolean possible = planEntry(
                     next,
@@ -408,14 +389,14 @@ public class Room {
         return true;
     }
 
-    /** Checks the default objective and the BOX IS WIN objective. */
+   //função da vitória
     public boolean isWon() {
         for (GameObject object : getObjectsAt(player.getPosition())) {
-            if (object instanceof Flag) {
+            if (object instanceof Flag) { //se o baba estiver na flag devolve true
                 return true;
             }
 
-            if (object instanceof Box && hasProperty(BoxProperty.WIN)) {
+            if (object instanceof Box && hasProperty(BoxProperty.WIN)) { //se o baba estiver na box e a propriedade Box.WIN estiver true, devolve true
                 return true;
             }
         }

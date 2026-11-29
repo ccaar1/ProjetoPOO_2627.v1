@@ -4,7 +4,7 @@ import java.util.Objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-//
+//classe para os objetos do tipo Word
 public final class WordTile extends GameObject implements Pushable {
     private final WordType type;
 

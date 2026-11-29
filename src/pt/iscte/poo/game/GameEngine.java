@@ -30,11 +30,12 @@ public class GameEngine implements Observer {
     public void update(Observed source) {
         ImageGUI gui = ImageGUI.getInstance();
 
+        //função para keys pressed
         if (gui.wasKeyPressed()) {
-            int key = gui.keyPressed();
-            if (Direction.isDirection(key) && !currentRoom.isWon()
+            int key = gui.keyPressed();// "&&" lê da esquerda para a direita e para na primeira que for falsa
+            if (Direction.isDirection(key) && !currentRoom.isWon() // valida se é uma key válida, se não está ganho e converte a tecla numa direção
                     && currentRoom.tryMove(Direction.directionFor(key))) {
-                boolean restarted = currentRoom.hasRuleConflict();
+                boolean restarted = currentRoom.hasRuleConflict(); //reinicia se houver um conflito nas regras
                 if (restarted) {
                     currentRoom = Room.readRoom(roomFile);
                 }
