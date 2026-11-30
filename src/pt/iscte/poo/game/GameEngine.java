@@ -37,7 +37,7 @@ public class GameEngine implements Observer {
                 Direction d = Direction.directionFor(k); 
                 Point2D nextPosition = getPlayer().getPosition().plus(d.asVector());
 
-                if (!currentRoom.isWall(nextPosition)) {
+                if (!currentRoom.isBlocked(nextPosition)) {
                         getPlayer().move(d);
                 } 
 

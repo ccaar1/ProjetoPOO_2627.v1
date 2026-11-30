@@ -10,6 +10,15 @@ import objects.Baba;
 import objects.CrackedWall;
 import objects.Dirt;
 import objects.Wall;
+import objects.Blockable;
+import objects.Box;
+import objects.Bomb;
+import objects.Flag;
+import objects.Grass;
+import objects.Hole;
+import objects.Rock;
+
+
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Point2D;
 
@@ -68,6 +77,13 @@ public class Room {
                     else if (element == 'x') {
                         r.addObject(new CrackedWall(position));
                     }
+                    else if (element == 'g'){
+                        r.addObject(new Grass(position));
+                    }
+                    else if (element == 'H'){
+                        r.addObject(new Hole(position));
+                    
+                    }
                 }
             } 
 
@@ -93,7 +109,21 @@ public class Room {
                     r.addObject(baba);
                     r.player = baba;
                 }
+                if (nome.equals("box")) {
+                    r.addObject(new Box(position));
+                }
 
+                if (nome.equals("flag")) {
+                    r.addObject(new Flag(position));
+                }
+
+                if (nome.equals("bomb")) {
+                    r.addObject(new Bomb(position));
+                }
+
+                if (nome.equals("rock")) {
+                    r.addObject(new Rock(position));
+                }
                 //usamos o mesmo padrao para os restantes objetos
             }
 
@@ -105,9 +135,9 @@ public class Room {
     }
 
 
-    public boolean isWall(Point2D position) { //preferencialmente teriamos uma interface bloackable e classes abstratas
+    public boolean isBlocked(Point2D position) { //preferencialmente teriamos uma interface bloackable e classes abstratas
         for(ImageTile obj : objects){
-            if (obj instanceof Wall && obj.getPosition().equals(position)) {
+            if (obj instanceof Blockable && obj.getPosition().equals(position) && ((Blockable) obj).blocksEntry()) {
                 return true;
             }
             
