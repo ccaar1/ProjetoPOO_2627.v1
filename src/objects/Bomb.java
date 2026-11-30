@@ -1,22 +1,40 @@
 package objects;
 
+import pt.iscte.poo.game.Room;
 import pt.iscte.poo.utils.Point2D;
 
-//representa a bomba
 public final class Bomb extends PhysicalObject implements Pushable {
-    // criar na posição fornecida
+
+    private static final int FUSE_TICKS = 10;
+    private int ticksRemaining;
+
+    //cria a bomba com o rastilho apagado
     public Bomb(Point2D position) {
         super(position);
     }
 
-    //devolve o nome da sprite
+    //devolve o nome da imagem da bomba
     @Override
     public String getName() {
         return "bomb";
     }
-    //determina se pode ser empurrado
+
+    //a bomba aceita empurroes diretos e indiretos
     @Override
-    public boolean canBePushed(pt.iscte.poo.game.Room room, boolean direct) {
+    public boolean canBePushed(Room room, boolean direct) {
         return true;
+    }
+
+    //acende o rastilho no primeiro empurrao direto do Baba
+    @Override
+    public void onPushed(boolean direct) {
+        if (direct && ticksRemaining == 0) {
+            ticksRemaining = FUSE_TICKS;
+        }
+    }
+
+    //desconta um tick ao rastilho e devolve true quando chega a zero
+    public boolean advanceFuse() {
+        return ticksRemaining > 0 && --ticksRemaining == 0;
     }
 }
