@@ -2,7 +2,7 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Wall extends PhysicalObject implements Blockable {
+public class Wall extends Terrain implements Blockable {
 
     public Wall(Point2D position) {
         super(position);
