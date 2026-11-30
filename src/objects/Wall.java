@@ -1,9 +1,8 @@
 package objects;
 
-import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Point2D;
 
-public class Wall extends GameObject {
+public class Wall extends PhysicalObject implements Blockable {
 
     public Wall(Point2D position) {
         super(position);
@@ -12,6 +11,11 @@ public class Wall extends GameObject {
     @Override
     public String getName() {
         return "wall";
+    }
+
+    @Override
+    public boolean blocksEntry() {
+        return true;
     }
 
 }
