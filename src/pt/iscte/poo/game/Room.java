@@ -22,12 +22,14 @@ import objects.Rock;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Point2D;
 
+
 public class Room {
 
     private List<ImageTile> objects;
     private String roomName;
     private Baba player;
-
+    private int cols;
+    private int rows;
     public Room() {
         objects = new ArrayList<>();
     }
@@ -57,14 +59,14 @@ public class Room {
             String dimensions = scanner.nextLine(); //dimensoes do nivel
             String[] values = dimensions.split(","); //separa as dimensoes em colunas e linhas
 
-            int cols = Integer.parseInt(values[0]); //primeiro valor de (a, b) string para int 
-            int rows = Integer.parseInt(values[1]); //segundo valor de (a, b) string para int
+            r.cols = Integer.parseInt(values[0]); //primeiro valor de (a, b) string para int 
+            r.rows = Integer.parseInt(values[1]); //segundo valor de (a, b) string para int
 
         
-            for (int y = 0; y < rows; y++) { //percorre as n linhas declaradas nas dimensoesdo ficheiro, transformando cada caracter em um objeto correspondente na sala
+            for (int y = 0; y < r.rows; y++) { //percorre as n linhas declaradas nas dimensoesdo ficheiro, transformando cada caracter em um objeto correspondente na sala
                 String linha = scanner.nextLine();
 
-                for (int x = 0; x < cols; x++) { //percorre as colunas da linha
+                for (int x = 0; x < r.cols; x++) { //percorre as colunas da linha
                     char element = linha.charAt(x);
                     Point2D position = new Point2D(x, y);
 
@@ -134,7 +136,10 @@ public class Room {
         return r;
     }
 
-
+    public boolean isInside(Point2D position) {
+        return position.getX() >= 0 && position.getX() < cols && position.getY() >= 0 && position.getY() < rows;
+    }
+    
     public boolean isBlocked(Point2D position) { //preferencialmente teriamos uma interface bloackable e classes abstratas
         for(ImageTile obj : objects){
             if (obj instanceof Blockable && obj.getPosition().equals(position) && ((Blockable) obj).blocksEntry()) {
