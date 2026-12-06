@@ -182,4 +182,40 @@ public class Room {
     public boolean isPlayerDead() {
         return playerDead;
     }
+
+    public void setLevelWon() {
+        levelWon = true;
+    }
+
+    public boolean isLevelWon() {
+        return levelWon;
+    }
+
+
+    public void processInteractions() {
+        List<GameObject> snapshot = new ArrayList<>(objects);
+
+        for (GameObject obj : snapshot) {
+
+            if (!(obj instanceof Interactable)) {
+                continue;
+            }
+
+            for (GameObject visitor : snapshot) {
+
+                if (obj == visitor) {
+                    continue;
+                }
+
+                if (!objects.contains(obj) || !objects.contains(visitor)) {
+                    continue;
+                }
+
+                if (obj.getPosition().equals(visitor.getPosition())) {
+                    ((Interactable) obj).interact(visitor, this);
+                }
+            }
+        }
+    }
+
 }
