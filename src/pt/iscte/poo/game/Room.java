@@ -447,6 +447,9 @@ public class Room {
             if (!obj.getPosition().equals(position)) {
                 continue;
             }
+            if (moving instanceof Ghost && obj instanceof Wall) {
+                continue;
+            }
 
             // Primeiro verificamos se pode ser empurrado
             if (obj instanceof Pushable) {
@@ -484,9 +487,7 @@ public class Room {
             if (moving instanceof Acid && obj instanceof Rock) {
                  continue;
             }
-            if (moving instanceof Ghost && obj instanceof Wall) {
-                continue;
-            }
+            
         }
 
         return true;
