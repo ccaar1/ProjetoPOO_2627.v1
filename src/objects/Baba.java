@@ -3,7 +3,6 @@ package objects;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-import java.util.Random;
 
 public class Baba extends GameObject {
 

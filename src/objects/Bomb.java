@@ -2,7 +2,11 @@ package objects;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
 
-public class Bomb extends PhysicalObject implements Pushable {
+public class Bomb extends PhysicalObject implements Pushable, Tickable {
+    //a bomba é empurravel e tem ticks, que quando chegam a 0 explodem
+    private static final int TICKS = 5;
+    private boolean lit = false;
+    private int remainingTicks = TICKS;
 
     public Bomb(Point2D position) {
         super(position);
@@ -18,6 +22,25 @@ public class Bomb extends PhysicalObject implements Pushable {
         return "bomb";
     }
 
-    //implementar ticks
+    //implementacao de ticks
+
+    public void onPushed(boolean direct) { //se empurrado, bomba acende
+        if (direct) {
+            lit = true;
+        }
+    }
+
+    public boolean isLit() { //a bomba esta acesa?
+        return lit;
+    }
+
+    public void onTick(Room room) { //se acesa, decrementa ticks ate explodir
+        if (lit) {
+            remainingTicks--;
+            if (remainingTicks <= 0) {
+                explode(room);
+            }
+        }
+    }
 
 }

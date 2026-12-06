@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import objects.GameObject;
 import objects.Baba;
 import objects.CrackedWall;
 import objects.Dirt;
@@ -17,6 +18,13 @@ import objects.Flag;
 import objects.Grass;
 import objects.Hole;
 import objects.Rock;
+import objects.Transposable;
+import objects.Interactable;
+import objects.Pushable;
+import objects.PhysicalObject;
+import objects.Terrain;
+import objects.Movable;
+
 
 
 import pt.iscte.poo.gui.ImageTile;
@@ -25,11 +33,15 @@ import pt.iscte.poo.utils.Point2D;
 
 public class Room {
 
-    private List<ImageTile> objects;
+    private List<GameObject> objects;
     private String roomName;
     private Baba player;
     private int cols;
     private int rows;
+
+    private boolean playerDead = false;
+    private boolean levelWon = false;
+
     public Room() {
         objects = new ArrayList<>();
     }
@@ -42,11 +54,11 @@ public class Room {
         return roomName;
     }
 
-    public void addObject(ImageTile obj) {
+    public void addObject(GameObject obj) {
         objects.add(obj);
     }
 
-    public List<ImageTile> getObjects() {
+    public List<GameObject> getObjects() {
         return objects;
     }
 
@@ -73,18 +85,21 @@ public class Room {
                     r.addObject(new Dirt(position));
 
                     
-                    if (element == 'X') { //identifica elementos no map
-                        r.addObject(new Wall(position));
-                    }
-                    else if (element == 'x') {
-                        r.addObject(new CrackedWall(position));
-                    }
-                    else if (element == 'g'){
-                        r.addObject(new Grass(position));
-                    }
-                    else if (element == 'H'){
-                        r.addObject(new Hole(position));
-                    
+                    switch (element) {
+                        case 'X':
+                            r.addObject(new Wall(position));
+                            break;
+                        case 'x':
+                            r.addObject(new CrackedWall(position));
+                            break;
+                        case 'H':
+                            r.addObject(new Hole(position));
+                            break;
+                        case 'g':
+                            r.addObject(new Grass(position));
+                            break;
+                        default:
+                            break;
                     }
                 }
             } 
@@ -106,25 +121,26 @@ public class Room {
 
                 Point2D position = new Point2D(x, y);
 
+
                 if (nome.equals("baba")) {
                     Baba baba = new Baba(position);
                     r.addObject(baba);
                     r.player = baba;
                 }
-                if (nome.equals("box")) {
-                    r.addObject(new Box(position));
-                }
-
-                if (nome.equals("flag")) {
-                    r.addObject(new Flag(position));
-                }
-
-                if (nome.equals("bomb")) {
-                    r.addObject(new Bomb(position));
-                }
-
-                if (nome.equals("rock")) {
-                    r.addObject(new Rock(position));
+                switch(nome){
+                    
+                    case "box":
+                        r.addObject(new Box(position));
+                        break;
+                    case "bomb":
+                        r.addObject(new Bomb(position));
+                        break;
+                    case "flag":
+                        r.addObject(new Flag(position));
+                        break;
+                    case "rock":
+                        r.addObject(new Rock(position));
+                        break;
                 }
                 //usamos o mesmo padrao para os restantes objetos
             }
@@ -141,7 +157,7 @@ public class Room {
     }
     
     public boolean isBlocked(Point2D position) { //preferencialmente teriamos uma interface bloackable e classes abstratas
-        for(ImageTile obj : objects){
+        for(GameObject obj : objects){
             if (obj instanceof Blockable && obj.getPosition().equals(position) && ((Blockable) obj).blocksEntry()) {
                 return true;
             }
@@ -152,5 +168,18 @@ public class Room {
     }
     public Baba getPlayer() {
         return player;
+    }
+
+
+    public void removeObject(GameObject obj) {
+        objects.remove(obj);
+    }
+
+    public void killPlayer() {
+        playerDead = true;
+    }
+
+    public boolean isPlayerDead() {
+        return playerDead;
     }
 }
