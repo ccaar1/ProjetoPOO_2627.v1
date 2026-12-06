@@ -1,6 +1,7 @@
 package objects;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
+import pt.iscte.poo.utils.Direction;
 
 public class Flag extends PhysicalObject implements Pushable, Interactable {
     
@@ -14,7 +15,7 @@ public class Flag extends PhysicalObject implements Pushable, Interactable {
     }
 
     @Override
-    public boolean canBePushed(Room room, boolean direct) {
+    public boolean canBePushed(Room room, Direction direction, boolean direct) {
         return !direct;
     }
 

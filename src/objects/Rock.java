@@ -1,6 +1,7 @@
 package objects;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
+import pt.iscte.poo.utils.Direction;
 
 public class Rock extends PhysicalObject implements Pushable {
 
@@ -10,7 +11,7 @@ public class Rock extends PhysicalObject implements Pushable {
     
 
     @Override
-    public boolean canBePushed(Room room, boolean direct) {
+    public boolean canBePushed(Room room, Direction direction, boolean direct) {
         return true;
     }
 

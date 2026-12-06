@@ -1,10 +1,11 @@
 package objects;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
+import pt.iscte.poo.utils.Direction;
 
 public class Bomb extends PhysicalObject implements Pushable, Tickable {
-    //a bomba é empurravel e tem ticks, que quando chegam a 0 explodem
-    private static final int TICKS = 5;
+    //
+    private static final int TICKS = 10;
     private boolean lit = false;
     private int remainingTicks = TICKS;
 
@@ -13,7 +14,7 @@ public class Bomb extends PhysicalObject implements Pushable, Tickable {
     }
 
     @Override
-    public boolean canBePushed(Room room, boolean direct) {
+    public boolean canBePushed(Room room, Direction direction, boolean direct) {
         return true;
     }
 
@@ -41,6 +42,10 @@ public class Bomb extends PhysicalObject implements Pushable, Tickable {
                 explode(room);
             }
         }
+    }
+
+    private void explode(Room room) {
+        room.explode(this);
     }
 
 }

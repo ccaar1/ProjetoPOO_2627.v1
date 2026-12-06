@@ -2,8 +2,12 @@ package pt.iscte.poo.game;
 
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import objects.Baba;
+import objects.GameObject;
+import objects.Tickable;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -55,6 +59,16 @@ public class GameEngine implements Observer {
 
     private void processTick() {
         lastTickProcessed++;
+        List<GameObject> snapshot =
+        new ArrayList<>(currentRoom.getObjects());
+
+        for (GameObject obj : snapshot) {
+            if (obj instanceof Tickable) {
+                ((Tickable) obj).onTick(currentRoom);
+            }
+        }
+
+        updateGUI();
     }
 
     public void updateGUI() {

@@ -304,4 +304,52 @@ public class Room {
         }
     }
 
+    public void explode(Bomb bomb) {
+
+        Point2D center = bomb.getPosition();
+
+        // percorre as oito posicoes adjacentes
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+
+                // Ignora a posicao central da bomba
+                if (dx == 0 && dy == 0) {
+                    continue;
+                }
+
+                Point2D position = new Point2D(
+                    center.getX() + dx,
+                    center.getY() + dy
+                );
+
+                List<GameObject> snapshot = new ArrayList<>(objects);
+
+                for (GameObject obj : snapshot) {
+
+                    if (!obj.getPosition().equals(position)) {
+                        continue;
+                    }
+
+                    // Wall transforma-se em CrackedWall
+                    if (obj instanceof Wall) {
+                        removeObject(obj);
+                        addObject(new CrackedWall(position));
+                    }
+
+                    // Baba morre
+                    else if (obj instanceof Baba) {
+                        killPlayer();
+                    }
+
+                    // Remove os restantes objetos fisicos
+                    else if (obj instanceof PhysicalObject) {
+                        removeObject(obj);
+                    }
+                }
+            }
+        }
+
+        // Remove a propria bomba
+        removeObject(bomb);
+    }
 }

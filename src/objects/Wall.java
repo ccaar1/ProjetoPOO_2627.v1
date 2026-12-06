@@ -1,6 +1,7 @@
 package objects;
 
 import pt.iscte.poo.utils.Point2D;
+import pt.iscte.poo.game.Room;
 
 public class Wall extends Terrain implements Blockable {
 
