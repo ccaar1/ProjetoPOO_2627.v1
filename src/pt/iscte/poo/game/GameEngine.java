@@ -22,6 +22,8 @@ public class GameEngine implements Observer {
     private Room currentRoom;
     private int lastTickProcessed = 0;
 
+    private int currentRoomIndex = 0;
+
     private GameEngine() {
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
         updateGUI(); //atualizar GUI e importante
@@ -42,9 +44,13 @@ public class GameEngine implements Observer {
                 Direction d = Direction.directionFor(k); 
                 
 
-                currentRoom.movePlayer(d);                 
+                currentRoom.movePlayer(d);
 
-                updateGUI();
+                if (currentRoom.isLevelWon()) {
+                    loadNextRoom();
+                } else {
+                    updateGUI();
+                }
             }
         }
         int t = ImageGUI.getInstance().getTicks();
@@ -54,6 +60,7 @@ public class GameEngine implements Observer {
         ImageGUI.getInstance().update();
     }
 
+    
     private void processTick() {
         lastTickProcessed++;
         List<GameObject> snapshot =
@@ -68,6 +75,33 @@ public class GameEngine implements Observer {
         updateGUI();
     }
 
+    private void loadNextRoom() {
+
+        int nextRoomIndex = currentRoomIndex + 1;
+
+        File nextRoomFile = new File(
+            ROOMS_DIRECTORY + "/room" + nextRoomIndex + ".txt"
+        );
+
+        // Verifica se existe um nivel seguinte
+        if (!nextRoomFile.exists()) {
+            ImageGUI.getInstance().setStatusMessage(
+                "Congratulations! You completed all levels!"
+            );
+            return;
+        }
+
+        // Atualiza o nivel atual
+        currentRoomIndex = nextRoomIndex;
+        currentRoom = Room.readRoom(nextRoomFile);
+
+        // Atualiza o GUI
+        updateGUI();
+
+        ImageGUI.getInstance().setStatusMessage(
+            "Room " + currentRoomIndex
+        );
+    }
     public void updateGUI() {
         if (currentRoom != null) {
             ImageGUI.getInstance().clearImages();

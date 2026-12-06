@@ -3,7 +3,7 @@ import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
 import pt.iscte.poo.utils.Direction;
 
-public class Bomb extends PhysicalObject implements Pushable, Tickable {
+public class Bomb extends PhysicalObject implements Pushable, Tickable, Interactable {
     //
     private static final int TICKS = 10;
     private boolean lit = false;
@@ -31,6 +31,13 @@ public class Bomb extends PhysicalObject implements Pushable, Tickable {
         }
     }
 
+    @Override
+    public void interact(GameObject visitor, Room room) {
+        if (visitor instanceof Baba) {
+            room.killPlayer();
+        }
+    }
+
     public boolean isLit() { //a bomba esta acesa?
         return lit;
     }
@@ -47,5 +54,7 @@ public class Bomb extends PhysicalObject implements Pushable, Tickable {
     private void explode(Room room) {
         room.explode(this);
     }
+
+    
 
 }

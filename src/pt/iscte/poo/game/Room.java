@@ -30,7 +30,10 @@ import objects.Movable;
 import objects.Word;
 import objects.WordBox;
 import objects.WordIs;
+import objects.WordMove;
 import objects.WordProperty;
+import objects.WordStop;
+import objects.WordWin;
 import objects.BoxProperty;
 
 
@@ -153,6 +156,21 @@ public class Room {
                     case "rock":
                         r.addObject(new Rock(position));
                         break;
+                    case "wordBox":
+                        r.addObject(new WordBox(position));
+                        break;
+                    case "wordIs":
+                        r.addObject(new WordIs(position));
+                        break;
+                    case "wordMove":
+                        r.addObject(new WordMove(position));
+                        break;
+                    case "wordStop":
+                        r.addObject(new WordStop(position));
+                        break;
+                    case "wordWin":
+                        r.addObject(new WordWin(position));
+                        break;
                 }
                 //usamos o mesmo padrao para os restantes objetos
             }
@@ -160,7 +178,7 @@ public class Room {
         } catch (FileNotFoundException e) {
         System.err.println("Room file not found: " + f.getPath());
         }
-
+        r.updateRules();
         return r;
     }
 
@@ -195,7 +213,7 @@ public class Room {
         return false;
     }
 
-    public void updateRules() { //rules das caixa
+    public void updateRules() {
 
         properties.clear();
 
@@ -207,24 +225,26 @@ public class Room {
 
             Point2D isPosition = obj.getPosition();
 
+            // Frase horizontal: BOX IS MOVE
             checkSentence(
-                isPosition.plus(new Point2D(-1, 0).asVector()),
-                isPosition.plus(new Point2D(1, 0).asVector())
+                new Point2D(isPosition.getX() - 1, isPosition.getY()),
+                new Point2D(isPosition.getX() + 1, isPosition.getY())
             );
 
+            // Frase vertical
             checkSentence(
-                isPosition.plus(new Point2D(0, -1).asVector()),
-                isPosition.plus(new Point2D(0, 1).asVector())
+                new Point2D(isPosition.getX(), isPosition.getY() - 1),
+                new Point2D(isPosition.getX(), isPosition.getY() + 1)
             );
         }
 
-        invalidRules =properties.contains(BoxProperty.STOP) &&
-            properties.contains(BoxProperty.MOVE) ||
-            properties.contains(BoxProperty.MOVE) &&
-            properties.contains(BoxProperty.WIN);
+        invalidRules =
+            (properties.contains(BoxProperty.STOP) &&
+            properties.contains(BoxProperty.MOVE)) ||
+            (properties.contains(BoxProperty.MOVE) &&
+            properties.contains(BoxProperty.WIN));
     }
-
-   
+    
     private void checkSentence(Point2D before, Point2D after) {
 
         boolean hasBox = false;
@@ -365,7 +385,7 @@ public class Room {
 
         // Empurra os objetos que estejam no destino
         pushObjectsAt(destination, direction, true);
-
+        updateRules();
         // Move o jogador
         player.move(direction);
 
@@ -389,28 +409,37 @@ public class Room {
                 continue;
             }
 
-            // Objetos que bloqueiam a entrada
-            if (obj instanceof Blockable &&
-                ((Blockable) obj).blocksEntry(this)) {
-                return false;
-            }
+            // Primeiro verificamos se pode ser empurrado
+            if (obj instanceof Pushable) {
 
-            // Se for empurravel, verifica se pode ser empurrado
-            if (obj instanceof Pushable &&
-                ((Pushable) obj).canBePushed(this, direction, direct)) {
+                if (!((Pushable) obj).canBePushed(this, direction, direct)) {
+
+                    // Se não pode ser empurrado, verificamos se bloqueia
+                    if (obj instanceof Blockable &&
+                        ((Blockable) obj).blocksEntry(this)) {
+                        return false;
+                    }
+
+                    continue;
+                }
 
                 Point2D nextPosition =
                     position.plus(direction.asVector());
 
-                // Verifica se o objeto pode avancar
                 if (!canMoveInto(nextPosition, direction, false, obj)) {
                     return false;
                 }
             }
 
-            // Verifica se o objeto permite sobreposicao
-            else if (obj instanceof Transposable &&
-                    !((Transposable) obj).canBeTransposed(this, moving)) {
+            // Objetos que não são empurráveis
+            else if (obj instanceof Blockable &&
+                    ((Blockable) obj).blocksEntry(this)) {
+                return false;
+            }
+
+            // Verifica se permite sobreposição
+            if (obj instanceof Transposable &&
+                !((Transposable) obj).canBeTransposed(this, moving)) {
                 return false;
             }
         }
