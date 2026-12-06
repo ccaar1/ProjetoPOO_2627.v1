@@ -1,10 +1,8 @@
 package objects;
 
-import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-import java.util.Random;
 
 public class Baba extends GameObject {
 
@@ -21,7 +19,7 @@ public class Baba extends GameObject {
 
     @Override
     public int getLayer() {
-        return 1;
+        return 2;
     }
 
     public void move(Direction d) { //inicialmente estava como random mas nao queremos isso, queremos que seja o jogador a controlar a personagem
