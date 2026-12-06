@@ -35,6 +35,7 @@ import objects.BoxProperty;
 
 
 import pt.iscte.poo.gui.ImageTile;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 
@@ -352,4 +353,98 @@ public class Room {
         // Remove a propria bomba
         removeObject(bomb);
     }
+
+    public boolean movePlayer(Direction direction) {
+
+        Point2D destination = player.getPosition().plus(direction.asVector());
+
+        // Verifica se o movimento e possivel
+        if (!canMoveInto(destination, direction, true, player)) {
+            return false;
+        }
+
+        // Empurra os objetos que estejam no destino
+        pushObjectsAt(destination, direction, true);
+
+        // Move o jogador
+        player.move(direction);
+
+        // Processa interacoes na nova posicao
+        processInteractions();
+
+        return true;
+    }
+
+    private boolean canMoveInto(Point2D position, Direction direction, boolean direct, GameObject moving) {
+
+        if (!isInside(position)) {
+            return false;
+        }
+
+        List<GameObject> objectsAtPosition = new ArrayList<>(objects);
+
+        for (GameObject obj : objectsAtPosition) {
+
+            if (!obj.getPosition().equals(position)) {
+                continue;
+            }
+
+            // Objetos que bloqueiam a entrada
+            if (obj instanceof Blockable &&
+                ((Blockable) obj).blocksEntry(this)) {
+                return false;
+            }
+
+            // Se for empurravel, verifica se pode ser empurrado
+            if (obj instanceof Pushable &&
+                ((Pushable) obj).canBePushed(this, direction, direct)) {
+
+                Point2D nextPosition =
+                    position.plus(direction.asVector());
+
+                // Verifica se o objeto pode avancar
+                if (!canMoveInto(nextPosition, direction, false, obj)) {
+                    return false;
+                }
+            }
+
+            // Verifica se o objeto permite sobreposicao
+            else if (obj instanceof Transposable &&
+                    !((Transposable) obj).canBeTransposed(this, moving)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void pushObjectsAt(Point2D position, Direction direction, boolean direct) {
+
+        List<GameObject> objectsAtPosition = new ArrayList<>(objects);
+
+        for (GameObject obj : objectsAtPosition) {
+
+            if (!objects.contains(obj) ||
+                !obj.getPosition().equals(position)) {
+                continue;
+            }
+
+            if (obj instanceof Pushable &&
+                ((Pushable) obj).canBePushed(this, direction, direct)) {
+
+                Point2D nextPosition =
+                    position.plus(direction.asVector());
+
+                // Primeiro empurra o objeto seguinte
+                pushObjectsAt(nextPosition, direction, false);
+
+                // Depois move este objeto
+                obj.setPosition(nextPosition);
+
+                // Informa o objeto de que foi empurrado
+                ((Pushable) obj).onPushed(direct);
+            }
+        }
+    }
+
 }

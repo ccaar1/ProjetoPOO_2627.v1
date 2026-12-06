@@ -40,12 +40,9 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k); 
-                Point2D nextPosition = getPlayer().getPosition().plus(d.asVector());
+                
 
-                if (!currentRoom.isBlocked(nextPosition)) {
-                    getPlayer().move(d);
-                    currentRoom.processInteractions();
-                }                 
+                currentRoom.movePlayer(d);                 
 
                 updateGUI();
             }
