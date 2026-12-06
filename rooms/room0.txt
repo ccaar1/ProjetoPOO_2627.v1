@@ -15,10 +15,13 @@ XXXgg   XXXXXXXX    X
 XXXXXXXXXXXXXXXXXXg X
 XXXXXXXXXXXXXXXXXXXXX
 
+ghost,4,5
 rock,3,4
+acid,5,4
 baba,2,3,r
 box,6,5
 box,12,9
+bomb,12,8
 flag,18,12
 wordBox,2,10
 wordIs,3,10

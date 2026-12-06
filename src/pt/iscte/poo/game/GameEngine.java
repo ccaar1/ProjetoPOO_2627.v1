@@ -64,7 +64,7 @@ public final class GameEngine implements Observer {
         for (int i = 0; i < elapsedTicks; i++) {
             session.tick();
         }
-        if (key == KeyEvent.VK_R) {
+        if (key == KeyEvent.VK_R) { //se clicarmos na tecla "R" reinicia o jogo
             session.restart();
         } else if (Direction.isDirection(key)) {
             session.move(Direction.directionFor(key));
@@ -108,7 +108,7 @@ public final class GameEngine implements Observer {
         gui.showMessage("Fim de jogo - Melhores resultados", ranking);
     }
 
-    //devolve o Baba que a camara vai seguir
+
     public Baba getPlayer() {
         return session.room().getPlayer();
     }

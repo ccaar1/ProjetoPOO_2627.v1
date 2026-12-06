@@ -26,7 +26,7 @@ public final class Box extends PhysicalObject implements Pushable {
 
     //STOP bloqueia a passagem, exceto se a caixa estiver a tapar um buraco
     @Override
-    public boolean canBeTraversed(Room room, GameObject moving) {
+    public boolean canBeTraversed(Room room, GameObject moving) { //
         return !room.hasProperty(BoxProperty.STOP)
                 || (!(moving instanceof Ghost) && room.hasHoleAt(getPosition()));
     }

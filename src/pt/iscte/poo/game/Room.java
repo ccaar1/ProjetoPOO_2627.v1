@@ -52,7 +52,6 @@ public class Room {
         return List.copyOf(objects);
     }
 
-    //devolve o Baba desta sala
     public Baba getPlayer() {
         return player;
     }
@@ -70,7 +69,7 @@ public class Room {
         return x >= 0 && x < cols && y >= 0 && y < rows;
     }
 
-    //devolve tudo o que esta nesta casa, incluindo a terra
+    //devolve tudo o que está nesta casa, incluindo a terra
     public List<GameObject> getObjectsAt(Point2D position) {
         List<GameObject> result = new ArrayList<>();
 
@@ -95,6 +94,8 @@ public class Room {
     }
 
     //le as dimensoes, o terreno e os objetos do ficheiro
+    //desenha a sala
+    //chama logo evaluateRules() para que uma frase já montada tenha efeito na primeira jogada
     public static Room readRoom(File f) {
         Room r = new Room();
         r.setName(f.getName());
@@ -288,18 +289,18 @@ public class Room {
         return r;
     }
 
-    //verifica se a caixa tem esta propriedade ativa
+    //verifica se a caixa tem esta propriedade (property) ativa
     public boolean hasProperty(BoxProperty property) {
         return properties.contains(property);
     }
 
     //volta a ler as palavras nas posicoes atuais para saber que regras continuam ativas
     public void evaluateRules() {
-        properties.clear();
+        properties.clear();//limpa as propriedades que estiverem ativas
 
-        for (GameObject object : objects) {
+        for (GameObject object : objects) {//
             if (object instanceof WordTile word
-                    && word.getType() == WordType.BOX) {
+                    && word.getType() == WordType.BOX) { //olha apenas a partir das palavras BOX para a direita e para baixo
 
                 evaluateSentence(word.getPosition(), Direction.RIGHT);
                 evaluateSentence(word.getPosition(), Direction.DOWN);
@@ -309,11 +310,11 @@ public class Room {
 
     //procura IS e uma propriedade nas duas casas a seguir a BOX
     private void evaluateSentence(Point2D start, Direction direction) {
-        Point2D middle = start.plus(direction.asVector());
+        Point2D middle = start.plus(direction.asVector());//start é a casa da box a partir daí calcula as casas com vetor direção
         Point2D end = middle.plus(direction.asVector());
 
         if (!hasWordAt(middle, WordType.IS)) {
-            return;
+            return; //se não tiver is no meio não há frase
         }
 
         if (hasWordAt(end, WordType.WIN)) {
@@ -330,10 +331,10 @@ public class Room {
     }
 
     //procura uma palavra especifica nesta casa
-    private boolean hasWordAt(Point2D position, WordType type) {
-        for (GameObject object : getObjectsAt(position)) {
-            if (object instanceof WordTile word
-                    && word.getType() == type) {
+    private boolean hasWordAt(Point2D position, WordType type) {//procura palavras nesta casa
+        for (GameObject object : getObjectsAt(position)) {// chama getObjectsAt para obter os objetos na casa
+            if (object instanceof WordTile word//procura wordtiles
+                    && word.getType() == type) {//se o tipo da word tile for igual ao que pedi devolve true
                 return true;
             }
         }
@@ -342,10 +343,9 @@ public class Room {
     }
 
     //verifica se MOVE esta ativo ao mesmo tempo que STOP ou WIN
+    // && faz com que ele leia da esquerda para a direita até falhar
     public boolean hasRuleConflict() {
-        return hasProperty(BoxProperty.MOVE)
-            && (hasProperty(BoxProperty.STOP)
-                || hasProperty(BoxProperty.WIN));
+        return hasProperty(BoxProperty.MOVE)&& (hasProperty(BoxProperty.STOP)|| hasProperty(BoxProperty.WIN));
     }
 
     //tenta mover o Baba e os objetos que estiverem a sua frente
@@ -381,15 +381,15 @@ public class Room {
     //move cada fantasma uma casa no sentido oposto ao Baba
     private void moveGhosts(Direction direction) {
         for (GameObject object : List.copyOf(objects)) {
-            if (!(object instanceof Ghost ghost) || !objects.contains(ghost)) {
+            if (!(object instanceof Ghost ghost) || !objects.contains(ghost)) { //se o object não for um ghost não cria a variável ghost com esse tipo
                 continue;
             }
             Point2D destination = ghost.getPosition().plus(direction.asVector());
-            Set<Pushable> plan = new LinkedHashSet<>();
+            Set<Pushable> plan = new LinkedHashSet<>(); //cria-se um plano vazio para guardar os objetos que terão de ser empurrados
             if (planEntry(destination, direction, true, false, ghost, plan)) {
                 var occupants = getObjectsAt(destination);
                 if (occupants.contains(player) || occupants.stream().anyMatch(Flag.class::isInstance)) {
-                    dead = true;
+                    dead = true; // se a casa para onde o fantasma vai tiver o player ou a Flag termina o jogo
                 }
                 applyPushes(plan, destination, direction, false);
                 ghost.move(direction);
@@ -409,7 +409,7 @@ public class Room {
     }
 
     //valida toda a cadeia antes de mexer nas posicoes
-    private boolean planEntry(Point2D destination, Direction direction, boolean first,
+    private boolean planEntry(Point2D destination, Direction direction, boolean first, //first é true se for o baba ou o ghost, false no resto
                               boolean previousWasWord, GameObject moving, Set<Pushable> plan) {
         boolean ghostEntry = first && moving instanceof Ghost;
         if (!isInside(destination)) {
