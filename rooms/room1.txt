@@ -18,6 +18,7 @@ XXX  X g      XXXXXXXXX
 XXXXXXXXXXXXXXXXXXXXXXX
 
 baba,2,2,r
+ghost,10,10
 rock,10,8
 rock,9,10
 rock,5,5

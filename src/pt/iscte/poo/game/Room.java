@@ -176,6 +176,9 @@ public class Room {
                     case "acid":
                         r.addObject(new Acid(position));
                         break;
+                    case "ghost":
+                        r.addObject(new Ghost(position));
+                        break;
                 }
                 //usamos o mesmo padrao para os restantes objetos
             }
@@ -394,12 +397,43 @@ public class Room {
         // Move o jogador
         player.move(direction);
 
+        moveGhosts(direction);
         // Processa interacoes na nova posicao
         processInteractions();
 
         return true;
     }
 
+    private void moveGhosts(Direction playerDirection) {
+
+        Direction ghostDirection = playerDirection.opposite();
+
+        List<GameObject> snapshot = new ArrayList<>(objects);
+
+        for (GameObject obj : snapshot) {
+
+            if (!(obj instanceof Ghost)) {
+                continue;
+            }
+
+            Ghost ghost = (Ghost) obj;
+
+            Point2D destination =
+                ghost.getPosition().plus(ghostDirection.asVector());
+
+            // Verifica se o Ghost pode chegar a posicao
+            if (!canMoveInto(destination, ghostDirection, false, ghost)) {
+                continue;
+            }
+
+            // Empurra os objetos que estejam no destino
+            pushObjectsAt(destination, ghostDirection, false);
+
+            // Atualiza a direcao e a posicaio do Ghost
+            ghost.setDirection(playerDirection);
+            ghost.setPosition(destination);
+        }
+    }
     private boolean canMoveInto(Point2D position, Direction direction, boolean direct, GameObject moving) {
 
         if (!isInside(position)) {
@@ -449,6 +483,9 @@ public class Room {
             }
             if (moving instanceof Acid && obj instanceof Rock) {
                  continue;
+            }
+            if (moving instanceof Ghost && obj instanceof Wall) {
+                continue;
             }
         }
 

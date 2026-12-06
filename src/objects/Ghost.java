@@ -28,6 +28,8 @@ public class Ghost extends PhysicalObject implements Interactable {
         }
     }
 
-    
+    public void setDirection(Direction d) {
+        direction = d.opposite().toString().toLowerCase().substring(0, 1);
+    }
 
 }
