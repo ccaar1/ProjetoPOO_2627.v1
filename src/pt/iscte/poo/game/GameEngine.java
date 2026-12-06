@@ -28,6 +28,9 @@ public class GameEngine implements Observer {
     private int levelMoves = 0;
     private int totalMoves = 0;
 
+    private HighScores highScores = new HighScores();
+    private boolean gameFinished = false;
+
     private final long startTime = System.currentTimeMillis();
 
     private GameEngine() {
@@ -105,6 +108,10 @@ public class GameEngine implements Observer {
             }
         }
         ImageGUI.getInstance().update();
+
+        if (gameFinished) {
+            return;
+        }
     }
 
     
@@ -133,9 +140,7 @@ public class GameEngine implements Observer {
 
         // verifica se existe um nivel seguinte
         if (!nextRoomFile.exists()) {
-            ImageGUI.getInstance().setStatusMessage(
-                "Congrats! You won!"
-            );
+            finishGame();
             return;
         }
 
@@ -161,5 +166,72 @@ public class GameEngine implements Observer {
 
     public Baba getPlayer() {
         return currentRoom.getPlayer();
+    }
+
+    private void finishGame() {
+        if (gameFinished) {
+            return;
+        }
+
+        gameFinished = true;
+
+        ImageGUI gui = ImageGUI.getInstance();
+
+        gui.showMessage(
+            "Congrats!",
+            "You completed the game!\n" +
+            "Time: " + getFormattedTime() + "\n" +
+            "Total movements: " + totalMoves
+        );
+
+        String playerName = gui.showInputDialog(
+            "Highscores",
+            "Enter your name:"
+        );
+
+        if (playerName != null && !playerName.trim().isEmpty()) {
+            highScores.addScore(
+                playerName.trim(),
+                getElapsedSeconds(),
+                totalMoves
+            );
+        }
+
+        showHighScores();
+    }
+
+    private void showHighScores() {
+        StringBuilder message = new StringBuilder();
+
+        message.append("TOP 10 HIGHSCORES\n\n");
+
+        List<Scores> scores = highScores.getScores();
+
+        if (scores.isEmpty()) {
+            message.append("No scores yet.");
+        } else {
+            int position = 1;
+
+            for (Scores score : scores) {
+                long minutes = score.getTime() / 60;
+                long seconds = score.getTime() % 60;
+
+                message.append(position)
+                    .append(". ")
+                    .append(score.getPlayerName())
+                    .append(" | ")
+                    .append(String.format("%02d:%02d", minutes, seconds))
+                    .append(" | ")
+                    .append(score.getMoves())
+                    .append(" moves\n");
+
+                position++;
+            }
+        }
+
+        ImageGUI.getInstance().showMessage(
+            "Highscores",
+            message.toString()
+        );
     }
 }
