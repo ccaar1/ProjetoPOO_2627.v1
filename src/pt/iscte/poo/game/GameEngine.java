@@ -28,9 +28,23 @@ public class GameEngine implements Observer {
     private int levelMoves = 0;
     private int totalMoves = 0;
 
+    private final long startTime = System.currentTimeMillis();
+
     private GameEngine() {
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
         updateGUI(); //atualizar GUI e importante
+    }
+    private long getElapsedSeconds() {
+    return (System.currentTimeMillis() - startTime) / 1000;
+}
+
+    private String getFormattedTime() {
+        long seconds = getElapsedSeconds();
+
+        long minutes = seconds / 60;
+        long remainingSeconds = seconds % 60;
+
+        return String.format("%02d:%02d", minutes, remainingSeconds);
     }
 
 	public static GameEngine getInstance() {
@@ -47,9 +61,7 @@ public class GameEngine implements Observer {
 
         updateGUI();
 
-        ImageGUI.getInstance().setStatusMessage(
-            "Room " + currentRoomIndex
-        );
+        
     }
 
     @Override
@@ -73,6 +85,8 @@ public class GameEngine implements Observer {
                     totalMoves++;
                 }
                 if (currentRoom.hasInvalidRules()) {
+                    restartRoom();
+                } else if (currentRoom.isPlayerDead()) {
                     restartRoom();
                 } else if (currentRoom.isLevelWon()) {
                     loadNextRoom();
@@ -132,16 +146,14 @@ public class GameEngine implements Observer {
         
         updateGUI();
 
-        ImageGUI.getInstance().setStatusMessage(
-            "Room " + currentRoomIndex
-        );
+        
     }
     public void updateGUI() {
         if (currentRoom != null) {
             ImageGUI.getInstance().clearImages();
             ImageGUI.getInstance().addImages(currentRoom.getObjects());
 
-            ImageGUI.getInstance().setStatusMessage(" Room " + currentRoomIndex + " | Movements: " + levelMoves + " | Total: " + totalMoves
+            ImageGUI.getInstance().setStatusMessage(" Room " + currentRoomIndex + " | Movements: " + levelMoves + " | Total: " + totalMoves + " | Time: " + getFormattedTime()
         );
         }
     }
