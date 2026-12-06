@@ -24,6 +24,10 @@ public class GameEngine implements Observer {
 
     private int currentRoomIndex = 0;
 
+
+    private int levelMoves = 0;
+    private int totalMoves = 0;
+
     private GameEngine() {
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room0.txt"));
         updateGUI(); //atualizar GUI e importante
@@ -33,11 +37,11 @@ public class GameEngine implements Observer {
 		return INSTANCE;
 	}
     private void restartRoom() {
-
+        
         File roomFile = new File(ROOMS_DIRECTORY + "/room" + currentRoomIndex + ".txt");
 
         currentRoom = Room.readRoom(roomFile);
-
+        levelMoves = 0;
         // Evita processar ticks antigos no nivel acabado de carregar
         lastTickProcessed = ImageGUI.getInstance().getTicks();
 
@@ -63,7 +67,11 @@ public class GameEngine implements Observer {
                 Direction d = Direction.directionFor(k); 
                 
 
-                currentRoom.movePlayer(d);
+                boolean moved = currentRoom.movePlayer(d);
+                if (moved) {
+                    levelMoves++;
+                    totalMoves++;
+                }
                 if (currentRoom.hasInvalidRules()) {
                     restartRoom();
                 } else if (currentRoom.isLevelWon()) {
@@ -109,19 +117,19 @@ public class GameEngine implements Observer {
             ROOMS_DIRECTORY + "/room" + nextRoomIndex + ".txt"
         );
 
-        // Verifica se existe um nivel seguinte
+        // verifica se existe um nivel seguinte
         if (!nextRoomFile.exists()) {
             ImageGUI.getInstance().setStatusMessage(
-                "Congratulations! You completed all levels!"
+                "Congrats! You won!"
             );
             return;
         }
 
-        // Atualiza o nivel atual
+        // atualiza o nivel atual
         currentRoomIndex = nextRoomIndex;
         currentRoom = Room.readRoom(nextRoomFile);
-
-        // Atualiza o GUI
+        levelMoves = 0;
+        
         updateGUI();
 
         ImageGUI.getInstance().setStatusMessage(
@@ -132,6 +140,9 @@ public class GameEngine implements Observer {
         if (currentRoom != null) {
             ImageGUI.getInstance().clearImages();
             ImageGUI.getInstance().addImages(currentRoom.getObjects());
+
+            ImageGUI.getInstance().setStatusMessage(" Room " + currentRoomIndex + " | Movements: " + levelMoves + " | Total: " + totalMoves
+        );
         }
     }
 
