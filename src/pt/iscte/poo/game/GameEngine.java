@@ -32,15 +32,27 @@ public class GameEngine implements Observer {
 	public static GameEngine getInstance() {
 		return INSTANCE;
 	}
+    private void restartRoom() {
+
+        File roomFile = new File(ROOMS_DIRECTORY + "/room" + currentRoomIndex + ".txt");
+
+        currentRoom = Room.readRoom(roomFile);
+
+        // Evita processar ticks antigos no nivel acabado de carregar
+        lastTickProcessed = ImageGUI.getInstance().getTicks();
+
+        updateGUI();
+
+        ImageGUI.getInstance().setStatusMessage(
+            "Room " + currentRoomIndex
+        );
+    }
 
     @Override
     public void update(Observed source) { //le as teclas e processa os ticks
 
         if (currentRoom.isPlayerDead()) {
-            ImageGUI.getInstance().setStatusMessage(
-                "Game Over."
-            );
-            ImageGUI.getInstance().update();
+            restartRoom();
             return;
         }
         if (ImageGUI.getInstance().wasKeyPressed()) {
@@ -52,8 +64,9 @@ public class GameEngine implements Observer {
                 
 
                 currentRoom.movePlayer(d);
-
-                if (currentRoom.isLevelWon()) {
+                if (currentRoom.hasInvalidRules()) {
+                    restartRoom();
+                } else if (currentRoom.isLevelWon()) {
                     loadNextRoom();
                 } else {
                     updateGUI();
@@ -65,15 +78,14 @@ public class GameEngine implements Observer {
             processTick();
 
             if (currentRoom.isPlayerDead()) {
-                ImageGUI.getInstance().setStatusMessage(
-                    "Game Over."
-                );
+                restartRoom();
                 break;
             }
         }
         ImageGUI.getInstance().update();
     }
 
+    
     
     private void processTick() {
         lastTickProcessed++;

@@ -395,6 +395,10 @@ public class Room {
         pushObjectsAt(destination, direction, true);
         updateRules();
         // Move o jogador
+
+        if (invalidRules) {
+            return false;
+        }
         player.move(direction);
 
         moveGhosts(direction);
