@@ -169,7 +169,7 @@ public class Room {
     
     public boolean isBlocked(Point2D position) { //preferencialmente teriamos uma interface bloackable e classes abstratas
         for(GameObject obj : objects){
-            if (obj instanceof Blockable && obj.getPosition().equals(position) && ((Blockable) obj).blocksEntry()) {
+            if (obj instanceof Blockable && obj.getPosition().equals(position) && ((Blockable) obj).blocksEntry(this)) {
                 return true;
             }
             
@@ -217,10 +217,10 @@ public class Room {
             );
         }
 
-        invalidRules =properties.contains(Property.STOP) &&
-            properties.contains(Property.MOVE) ||
-            properties.contains(Property.MOVE) &&
-            properties.contains(Property.WIN);
+        invalidRules =properties.contains(BoxProperty.STOP) &&
+            properties.contains(BoxProperty.MOVE) ||
+            properties.contains(BoxProperty.MOVE) &&
+            properties.contains(BoxProperty.WIN);
     }
 
    

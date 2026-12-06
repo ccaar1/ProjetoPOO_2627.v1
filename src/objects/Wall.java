@@ -14,7 +14,7 @@ public class Wall extends Terrain implements Blockable {
     }
 
     @Override
-    public boolean blocksEntry() {
+    public boolean blocksEntry(Room room) {
         return true;
     }
 
