@@ -2,7 +2,7 @@ package objects;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
 
-public class Hole extends Terrain implements Transposable, Interactable {
+public class Hole extends PhysicalObject implements Transposable, Interactable {
 
     public Hole(Point2D position) {
         super(position);

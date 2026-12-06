@@ -1,13 +1,13 @@
 
 package pt.iscte.poo.game;
 
-public class HighScores {
+public class Scores {
 
     private String playerName;
     private long time;
     private int moves;
 
-    public HighScores(String playerName, long time, int moves) {
+    public Scores(String playerName, long time, int moves) {
         this.playerName = playerName;
         this.time = time;
         this.moves = moves;
