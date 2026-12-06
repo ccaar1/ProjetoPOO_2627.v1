@@ -19,7 +19,7 @@ public class Baba extends GameObject {
 
     @Override
     public int getLayer() {
-        return 1;
+        return 2;
     }
 
     public void move(Direction d) { //inicialmente estava como random mas nao queremos isso, queremos que seja o jogador a controlar a personagem

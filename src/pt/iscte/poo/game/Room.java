@@ -26,6 +26,8 @@ import objects.Pushable;
 import objects.PhysicalObject;
 import objects.Terrain;
 import objects.Movable;
+import objects.Acid;
+import objects.Ghost;
 
 import objects.Word;
 import objects.WordBox;
@@ -171,6 +173,9 @@ public class Room {
                     case "wordWin":
                         r.addObject(new WordWin(position));
                         break;
+                    case "acid":
+                        r.addObject(new Acid(position));
+                        break;
                 }
                 //usamos o mesmo padrao para os restantes objetos
             }
@@ -244,7 +249,7 @@ public class Room {
             (properties.contains(BoxProperty.MOVE) &&
             properties.contains(BoxProperty.WIN));
     }
-    
+
     private void checkSentence(Point2D before, Point2D after) {
 
         boolean hasBox = false;
@@ -442,6 +447,9 @@ public class Room {
                 !((Transposable) obj).canBeTransposed(this, moving)) {
                 return false;
             }
+            if (moving instanceof Acid && obj instanceof Rock) {
+                 continue;
+            }
         }
 
         return true;
@@ -464,7 +472,19 @@ public class Room {
                 Point2D nextPosition =
                     position.plus(direction.asVector());
 
-                // Primeiro empurra o objeto seguinte
+                // Acid derrete qualquer Rock na posição para onde vai
+                if (obj instanceof Acid) {
+                    List<GameObject> snapshot = new ArrayList<>(objects);
+
+                    for (GameObject next : snapshot) {
+                        if (next instanceof Rock &&
+                            next.getPosition().equals(nextPosition)) {
+                            removeObject(next);
+                        }
+                    }
+                }
+
+                // Primeiro empurra os restantes objetos
                 pushObjectsAt(nextPosition, direction, false);
 
                 // Depois move este objeto

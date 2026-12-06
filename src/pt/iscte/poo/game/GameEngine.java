@@ -36,6 +36,13 @@ public class GameEngine implements Observer {
     @Override
     public void update(Observed source) { //le as teclas e processa os ticks
 
+        if (currentRoom.isPlayerDead()) {
+            ImageGUI.getInstance().setStatusMessage(
+                "Game Over."
+            );
+            ImageGUI.getInstance().update();
+            return;
+        }
         if (ImageGUI.getInstance().wasKeyPressed()) {
             int k = ImageGUI.getInstance().keyPressed();
             
@@ -56,6 +63,13 @@ public class GameEngine implements Observer {
         int t = ImageGUI.getInstance().getTicks();
         while (lastTickProcessed < t) {
             processTick();
+
+            if (currentRoom.isPlayerDead()) {
+                ImageGUI.getInstance().setStatusMessage(
+                    "Game Over."
+                );
+                break;
+            }
         }
         ImageGUI.getInstance().update();
     }
