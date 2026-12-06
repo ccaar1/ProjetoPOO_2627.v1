@@ -374,6 +374,11 @@ public class Room {
                 plan.visiting.remove(moving);
                 return true;
             }
+
+            if (moving instanceof Ghost && obj instanceof Flag) { //excecao para o ghost atravessar a flag e falhar o objetivo do nivel
+                continue;
+            }
+            
             //verifica se o objeto no destino pode ser empurrado
             if (obj instanceof Pushable && ((Pushable) obj).canBePushed(this, direction, direct)) {
                 if (!canMoveInto(obj, direction, false, plan)) {
@@ -395,7 +400,7 @@ public class Room {
                 return false;
             }
         }
-        plan.visiting.remove(moving);
+        plan.visiting.remove(moving); //remove o objeto da lista de visitados para permitir que outros objetos possam tentar empurra-lo
         if (!plan.melted.contains(moving)) {
             plan.moves.put(moving, destination);
         }

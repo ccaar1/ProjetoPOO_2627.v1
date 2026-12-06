@@ -8,13 +8,12 @@ import pt.iscte.poo.utils.Point2D;
 
 //deteta as regras ativas no jogo, como MOVE, STOP e WIN
 public class Rules {
-
     private final Set<BoxProperty> properties = EnumSet.noneOf(BoxProperty.class);
     private boolean invalidRules;
 
     //atualiza as regras ativas no jogo, detetando frases do tipo BOX IS MOVE ou BOX IS WIN
     public void updateRules(List<GameObject> objects) {
-        properties.clear();
+        properties.clear(); //sempre que inicia a verificacao das regras, limpa as propriedades ativas
 
         for (GameObject obj : objects) {
             if (!(obj instanceof WordIs)) {
@@ -35,9 +34,8 @@ public class Rules {
             );
         }
 
-        invalidRules =
-            (properties.contains(BoxProperty.STOP) && properties.contains(BoxProperty.MOVE)) ||
-            (properties.contains(BoxProperty.MOVE) && properties.contains(BoxProperty.WIN));
+        //se precisarmos adicionar mais propriedades no futuro, podemos adicionar mais incompatibilidades aqui, por exemplo se quisermos que a propriedade KILL seja incompatível com a propriedade WIN, podemos adicionar mais um OR aqui
+        invalidRules = (properties.contains(BoxProperty.STOP) && properties.contains(BoxProperty.MOVE)) || (properties.contains(BoxProperty.MOVE) && properties.contains(BoxProperty.WIN));
     }
 
     //verifica se o BOX está antes do IS e se uma palavra de propriedade está depois do IS

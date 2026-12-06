@@ -17,6 +17,7 @@ public final class GameObjectFactory {
     static {
 
         // Objetos normais
+        //para adicionar um novo objeto, basta criar a classe do objeto e adicionar aqui no map OBJECTS, com o nome do objeto e a referencia para o construtor da classe
         OBJECTS.put("box", Box::new);
         OBJECTS.put("bomb", Bomb::new);
         OBJECTS.put("flag", Flag::new);
