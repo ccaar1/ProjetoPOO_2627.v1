@@ -3,8 +3,10 @@ package pt.iscte.poo.game;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 import objects.GameObject;
 import objects.Baba;
@@ -25,6 +27,11 @@ import objects.PhysicalObject;
 import objects.Terrain;
 import objects.Movable;
 
+import objects.Word;
+import objects.WordBox;
+import objects.WordIs;
+import objects.WordProperty;
+import objects.BoxProperty;
 
 
 import pt.iscte.poo.gui.ImageTile;
@@ -41,6 +48,10 @@ public class Room {
 
     private boolean playerDead = false;
     private boolean levelWon = false;
+
+    private Set<BoxProperty> properties = EnumSet.noneOf(BoxProperty.class);
+
+    private boolean invalidRules = false;
 
     public Room() {
         objects = new ArrayList<>();
@@ -165,6 +176,81 @@ public class Room {
         }
         return false;
 
+    }
+
+    
+    public boolean hasProperty(BoxProperty property) {
+        return properties.contains(property);
+    }
+
+
+    public boolean hasWordAt(Point2D position) {
+        for (GameObject obj : objects) {
+            if (obj instanceof Word && obj.getPosition().equals(position)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void updateRules() { //rules das caixa
+
+        properties.clear();
+
+        for (GameObject obj : objects) {
+
+            if (!(obj instanceof WordIs)) {
+                continue;
+            }
+
+            Point2D isPosition = obj.getPosition();
+
+            checkSentence(
+                isPosition.plus(new Point2D(-1, 0).asVector()),
+                isPosition.plus(new Point2D(1, 0).asVector())
+            );
+
+            checkSentence(
+                isPosition.plus(new Point2D(0, -1).asVector()),
+                isPosition.plus(new Point2D(0, 1).asVector())
+            );
+        }
+
+        invalidRules =properties.contains(Property.STOP) &&
+            properties.contains(Property.MOVE) ||
+            properties.contains(Property.MOVE) &&
+            properties.contains(Property.WIN);
+    }
+
+   
+    private void checkSentence(Point2D before, Point2D after) {
+
+        boolean hasBox = false;
+
+        for (GameObject obj : objects) {
+
+            if (obj instanceof WordBox && obj.getPosition().equals(before)) {
+                hasBox = true;
+            }
+        }
+
+        if (!hasBox) {
+            return;
+        }
+
+        for (GameObject obj : objects) {
+
+            if (obj instanceof WordProperty && obj.getPosition().equals(after)) {
+
+                properties.add(((WordProperty) obj).getProperty());
+            }
+        }
+    }
+
+
+    public boolean hasInvalidRules() {
+        return invalidRules;
     }
     public Baba getPlayer() {
         return player;

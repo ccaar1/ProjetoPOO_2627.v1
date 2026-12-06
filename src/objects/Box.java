@@ -1,8 +1,9 @@
 package objects;
 import pt.iscte.poo.game.Room;
 import pt.iscte.poo.utils.Point2D;
+import pt.iscte.poo.utils.Direction;
 
-public class Box extends PhysicalObject implements Pushable {
+public class Box extends PhysicalObject implements Pushable, Blockable, Interactable {
     private boolean plugged = false;
 
     public Box(Point2D position) {
@@ -23,8 +24,20 @@ public class Box extends PhysicalObject implements Pushable {
     }
 
     @Override
-    public boolean canBePushed(Room room, boolean direct) {
-        return !plugged; //so pode ser empurrada se nao estiver presa num buraco
+    public boolean canBePushed(Room room,Direction direction, boolean direct) {
+        return !plugged && room.hasProperty(BoxProperty.MOVE); //so pode ser empurrada se nao estiver presa num buraco
+    }
+
+    @Override
+    public boolean blocksEntry(Room room) {
+        return !plugged && room.hasProperty(BoxProperty.STOP);
+    }
+
+    @Override
+    public void interact(GameObject visitor, Room room) {
+        if (visitor instanceof Baba && room.hasProperty(BoxProperty.WIN)) {
+            room.setLevelWon();
+        }
     }
 
     
