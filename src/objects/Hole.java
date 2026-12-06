@@ -27,16 +27,17 @@ public class Hole extends PhysicalObject implements Transposable, Interactable {
         return false;
     }
 
-    @Override 
+    @Override
     public void interact(GameObject visitor, Room room) {
-        if(visitor instanceof Baba) {
-            if(!isCovered(room)) {
+        if (visitor instanceof Baba) {
+            if (!isCovered(room)) {
                 room.killPlayer();
             }
         }
-        else if(visitor instanceof Box) {
+        else if (visitor instanceof Box) {
             ((Box) visitor).plug();
-        } else {
+        }
+        else if (!(visitor instanceof Terrain)) {
             room.removeObject(visitor);
         }
     }

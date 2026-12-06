@@ -76,7 +76,11 @@ public class GameEngine implements Observer {
         }
         if (ImageGUI.getInstance().wasKeyPressed()) {
             int k = ImageGUI.getInstance().keyPressed();
-            
+            if (k == KeyEvent.VK_R) {
+                restartRoom();
+                ImageGUI.getInstance().update();
+                return;
+            }
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k); 
@@ -158,8 +162,7 @@ public class GameEngine implements Observer {
             ImageGUI.getInstance().clearImages();
             ImageGUI.getInstance().addImages(currentRoom.getObjects());
 
-            ImageGUI.getInstance().setStatusMessage(" Room " + currentRoomIndex + " | Movements: " + levelMoves + " | Total: " + totalMoves + " | Time: " + getFormattedTime()
-        );
+            ImageGUI.getInstance().setStatusMessage(" Room " + currentRoomIndex + " | Movements: " + levelMoves + " | Total: " + totalMoves + " | Time: " + getFormattedTime() + " | R para reiniciar");
         }
     }
 
