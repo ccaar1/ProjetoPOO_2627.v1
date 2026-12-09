@@ -1,17 +1,26 @@
 package objects;
-import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
 import pt.iscte.poo.utils.Direction;
+import pt.iscte.poo.utils.Point2D;
 
 public class Ghost extends PhysicalObject implements Interactable {
-    private String direction = "l";
+    private Direction direction = Direction.LEFT;
+
+
+    //criamos o ghost a olhar para a esquerda por defeito
     public Ghost(Point2D position) {
+        this(position, Direction.LEFT);
+    }
+
+    //criamos o ghost com a posicao e a direcao
+    public Ghost(Point2D position, Direction direction) {
         super(position);
+        this.direction = direction;
     }
 
     @Override
     public String getName() {
-        return "ghost-" + direction;
+        return "ghost-" + direction.name().toLowerCase().substring(0, 1);
     }
 
     @Override
@@ -29,7 +38,7 @@ public class Ghost extends PhysicalObject implements Interactable {
     }
 
     public void setDirection(Direction d) {
-        direction = d.opposite().toString().toLowerCase().substring(0, 1);
+        direction = d;
     }
 
 }

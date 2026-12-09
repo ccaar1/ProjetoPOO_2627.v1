@@ -1,6 +1,6 @@
 package objects;
-import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.game.Room;
+import pt.iscte.poo.utils.Point2D;
 
 public class Hole extends PhysicalObject implements Transposable, Interactable {
 
@@ -29,13 +29,17 @@ public class Hole extends PhysicalObject implements Transposable, Interactable {
 
     @Override
     public void interact(GameObject visitor, Room room) {
-        if (visitor instanceof Baba) {
-            if (!isCovered(room)) {
-                room.killPlayer();
-            }
-        }
-        else if (visitor instanceof Box) {
+        if (visitor instanceof Box) {
             ((Box) visitor).plug();
+            return;
+        }
+
+        if (isCovered(room)) {
+            return;
+        }
+
+        if (visitor instanceof Baba) {
+            room.killPlayer();
         }
         else if (!(visitor instanceof Terrain)) {
             room.removeObject(visitor);

@@ -1,7 +1,7 @@
 package objects;
 import pt.iscte.poo.game.Room;
-import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.utils.Direction;
+import pt.iscte.poo.utils.Point2D;
 
 public class Box extends PhysicalObject implements Pushable, Blockable, Interactable {
     private boolean plugged = false;
@@ -34,10 +34,16 @@ public class Box extends PhysicalObject implements Pushable, Blockable, Interact
     }
 
     @Override
-    public void interact(GameObject visitor, Room room) {
+    public void interact(GameObject visitor, Room room) { //se precisarmos de adicionar mais propriedades no futuro, podemos adicionar mais ifs aqui
         if (visitor instanceof Baba && room.hasProperty(BoxProperty.WIN)) {
             room.setLevelWon();
         }
+
+        /**  exemplo de como adicionar uma nova propriedade, neste caso KILL, que mata o jogador se ele tocar na box
+        if (room.hasProperty(BoxProperty.KILL)) {
+            room.killPlayer();
+        }   */
+
     }
 
     
